@@ -1,33 +1,31 @@
 -- 5.5 (baza: sakila)
-
 -- 0.
 USE sakila;
 
--- 1. Aktorzy o imieniu Ed
+-- 1. aktorzy o imieniu Ed
 SELECT * FROM actor WHERE first_name = 'Ed';
 
--- 2. Nazwisko na D, imię na B lub W
+-- 2. nazwisko na D, imię na B lub W
 SELECT * FROM actor WHERE last_name LIKE 'D%' AND (first_name LIKE 'B%' OR first_name LIKE 'W%');
 
--- 3. Filmy pogrupowane wg pierwszej litery tytułu
+-- 3. filmy pogrupowane wg pierwszej litery tytułu
 SELECT LEFT(title, 1) AS litera, COUNT(*) AS liczba_filmow FROM film GROUP BY LEFT(title, 1) ORDER BY litera;
 
--- 4. Pracownik Mike: imię, nazwisko, adres
+-- 4. pracownik Mike
 SELECT s.first_name, s.last_name, a.address FROM staff s JOIN address a ON s.address_id = a.address_id WHERE s.username = 'Mike';
 
--- 5. Tytuły wszystkich horrorów
+-- 5. tytuły wszystkich horrorów
 SELECT f.title FROM film f JOIN film_category fc ON f.film_id = fc.film_id JOIN category c ON fc.category_id = c.category_id WHERE c.name = 'Horror';
 
--- 6. Aktor z największą liczbą filmów (poprawiona spacja przed ORDER BY)
+-- 6. aktor z największą liczbą filmów (poprawiona spacja przed ORDER BY)
 SELECT CONCAT(UCASE(LEFT(a.first_name, 1)), LCASE(SUBSTRING(a.first_name, 2))) AS imie,
-CONCAT(UCASE(LEFT(a.last_name, 1)), LCASE(SUBSTRING(a.last_name, 2))) AS nazwisko, 
-COUNT(*) AS liczba_filmow FROM film f 
+CONCAT(UCASE(LEFT(a.last_name, 1)), LCASE(SUBSTRING(a.last_name, 2))) AS nazwisko, COUNT(*) AS liczba_filmow FROM film f 
 JOIN film_actor fa ON f.film_id = fa.film_id JOIN actor a ON fa.actor_id = a.actor_idGROUP BY a.actor_id ORDER BY liczba_filmow DESC LIMIT 1;
 
--- 7. Wszystkie miasta + tylko adresy z przypisanym miastem
+-- 7. wszystkie miasta + tylko adresy z przypisanym miastem
 SELECT c.city_id, c.city, a.address_id, a.address FROM city c LEFT JOIN address a ON c.city_id = a.city_id;
 
--- Miasta bez żadnego adresu
+-- miasta bez żadnego adresu
 SELECT c.city_id, c.city FROM city c LEFT JOIN address a ON c.city_id = a.city_id WHERE a.address_id IS NULL;
 
 -- 8. 3 kraje z największą liczbą klientów
@@ -37,7 +35,7 @@ JOIN city ci ON a.city_id = ci.city_id
 JOIN country co ON ci.country_id = co.country_id
 GROUP BY co.country_id, co.country ORDER BY liczba_klientow DESC LIMIT 3;
 
--- 9. Liczba i suma transakcji dla krajów z zadania 8
+-- 9. liczba i suma transakcji dla krajów z zadania 8
 SELECT co.country, COUNT(p.payment_id) AS liczba_transakcji, SUM(p.amount) AS suma_transakcji FROM payment p
 JOIN customer cu ON p.customer_id = cu.customer_id
 JOIN address a ON cu.address_id = a.address_id
@@ -57,7 +55,7 @@ WHERE co.country_id IN (
 )
 GROUP BY co.country_id, co.country;
 
--- 10. Mediana płatności dla każdego pracownika
+-- 10. mediana płatności dla każdego pracownika
 WITH uporzadkowane AS (
     SELECT
         staff_id,
